@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16a34a">
+<title>عداد السعرات</title>
+<style>
+:root{
+  --bg:#f7f5f0; --card:#ffffff; --ink:#191713; --ink2:#6b6459; --line:#e7e2d8;
+  --accent:#16a34a; --accent-ink:#0c7a37; --accent-soft:#e6f6ec;
+  --warn:#e8590c; --shadow:0 1px 2px rgba(20,18,12,.06),0 6px 18px rgba(20,18,12,.06);
+  --r:18px;
+}
+html.dark{
+  --bg:#12120f; --card:#1c1b17; --ink:#f3f0e9; --ink2:#a49d90; --line:#2e2c26;
+  --accent:#34d17b; --accent-ink:#7ee2a8; --accent-soft:#1b2a20;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+  font-size:16px;line-height:1.45;
+  -webkit-text-size-adjust:100%;
+  overscroll-behavior-y:contain;
+}
+.app{display:flex;flex-direction:column;min-height:100%;max-width:560px;margin:0 auto}
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 18px 8px;position:sticky;top:0;background:var(--bg);z-index:5;
+}
+.brand{display:flex;align-items:center;gap:9px}
+.brand .logo{font-size:22px;line-height:1}
+h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px}
+main{flex:1;padding:0 14px 96px}
+.view.hidden{display:none}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--line)}
+.hero{display:flex;align-items:center;gap:16px;padding:16px;margin:6px 0 14px}
+.ring{position:relative;width:104px;height:104px;flex:0 0 auto}
+.ring svg{transform:rotate(-90deg);display:block}
+.ring .val{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-weight:700;font-size:15px;line-height:1.1
+}
+.ring .val small{font-size:10px;font-weight:500;color:var(--ink2);margin-top:2px}
+.hero-text{flex:1;min-width:0}
+.big{font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1.05}
+.big small{font-size:13px;font-weight:600;color:var(--ink2);margin-inline-start:6px;letter-spacing:0}
+.sub{color:var(--ink2);font-size:13.5px;margin-top:5px}
+.sub b{color:var(--ink);font-weight:700}
+.actions{display:flex;gap:10px;margin-bottom:18px}
+.btn{
+  appearance:none;border:0;font-family:inherit;font-size:15px;font-weight:600;
+  border-radius:14px;padding:14px 12px;display:flex;align-items:center;justify-content:center;gap:8px;
+  cursor:pointer;transition:transform .08s ease,opacity .15s;flex:1
+}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:#fff}
+html.dark .btn.primary{color:#08150d}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow)}
+.btn.wide{width:100%;margin-top:14px}
+.btn.danger{background:#fdecea;color:#b42318;border:1px solid #f6c9c4}
+html.dark .btn.danger{background:#2a1714;color:#ff8d80;border-color:#4a2320}
+.btn span{font-size:18px;line-height:1}
+.sec-title{font-size:14px;font-weight:700;color:var(--ink2);margin:4px 2px 10px;display:flex;justify-content:space-between;align-items:baseline}
+.sec-title .day{font-weight:500;font-size:12.5px}
+.entries{display:flex;flex-direction:column;gap:9px}
+.entry{
+  display:flex;align-items:center;gap:12px;padding:10px;border-radius:15px;
+  background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);cursor:pointer
+}
+.entry:active{opacity:.75}
+.thumb{
+  width:54px;height:54px;border-radius:12px;flex:0 0 auto;background:var(--accent-soft);
+  display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden
+}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.entry .info{flex:1;min-width:0}
+.entry .nm{font-weight:600;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry .meta{font-size:12.5px;color:var(--ink2);margin-top:2px}
+.entry .kcal{font-weight:800;font-size:16px;color:var(--accent-ink);white-space:nowrap}
+.entry .kcal small{display:block;font-size:10px;font-weight:500;color:var(--ink2);text-align:center}
+.empty{
+  text-align:center;color:var(--ink2);font-size:14px;padding:26px 18px;border:1px dashed var(--line);
+  border-radius:var(--r);margin-top:6px
+}
+.empty.hidden{display:none}
+.day-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;
+  background:var(--card);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);margin-bottom:9px;cursor:pointer
+}
+.day-row .d{font-weight:600;font-size:15px}
+.day-row .n{font-size:12px;color:var(--ink2);margin-top:2px}
+.day-row .k{font-weight:800;color:var(--accent-ink);font-size:15px;text-align:center}
+.day-row .k small{display:block;font-size:10px;color:var(--ink2);font-weight:500}
+.bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:7px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.bar i.over{background:var(--warn)}
+.field{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:15px;margin-bottom:9px;box-shadow:var(--shadow)}
+.field label{font-size:15px;font-weight:600}
+.field input[type=number]{
+  width:96px;padding:10px;border-radius:11px;border:1px solid var(--line);background:var(--bg);
+  color:var(--ink);font-size:16px;font-family:inherit;text-align:center;font-weight:700
+}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{
+  padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+  font-size:14px;font-family:inherit;color:var(--ink);cursor:pointer;font-weight:600
+}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+html.dark .chip.on{color:#08150d}
+.note{font-size:12.5px;color:var(--ink2);line-height:1.5}
+.note a{color:var(--accent-ink)}
+.tabs{
+  position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:4px;
+  background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+  max-width:560px;margin:0 auto;z-index:6
+}
+.tabs button{
+  flex:1;appearance:none;border:0;background:transparent;font-family:inherit;font-size:12.5px;
+  font-weight:600;color:var(--ink2);padding:7px 4px;border-radius:11px;cursor:pointer
+}
+.tabs button.active{color:var(--accent-ink);background:var(--accent-soft)}
+.sheet{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(10,9,6,.45)}
+.sheet.hidden{display:none}
+.sheet-panel{
+  background:var(--bg);border-radius:22px 22px 0 0;max-height:92vh;display:flex;flex-direction:column;
+  max-width:560px;width:100%;margin:0 auto;box-shadow:0 -8px 30px rgba(0,0,0,.25);
+  padding-bottom:calc(10px + env(safe-area-inset-bottom))
+}
+.sheet-head{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
+.sheet-head h3{margin:0;font-size:16.5px;flex:1;font-weight:700}
+.sheet-head button{
+  appearance:none;border:0;background:var(--card);border:1px solid var(--line);color:var(--ink);
+  width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer;font-family:inherit
+}
+#search{
+  width:calc(100% - 32px);margin:4px 16px 10px;padding:13px 14px;border-radius:13px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;font-family:inherit
+}
+#search:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.food-list{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 10px 10px;flex:1;min-height:44vh}
+.food{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 10px;
+  border-bottom:1px solid var(--line);cursor:pointer
+}
+.food:last-child{border-bottom:0}
+.food .fn{font-size:15px;font-weight:600}
+.food .fe{font-size:11.5px;color:var(--ink2);margin-top:1px}
+.food .fk{font-size:12.5px;color:var(--accent-ink);font-weight:700;white-space:nowrap}
+.photo-preview{margin:0 16px 10px;border-radius:14px;overflow:hidden;border:1px solid var(--line);position:relative}
+.photo-preview img{width:100%;max-height:190px;object-fit:cover;display:block}
+.photo-preview button{
+  position:absolute;top:8px;left:8px;appearance:none;border:0;background:rgba(0,0,0,.55);color:#fff;
+  border-radius:50%;width:30px;height:30px;font-size:14px;cursor:pointer
+}
+#step-portion{padding:0 16px 10px;overflow-y:auto}
+.picked{display:flex;align-items:center;gap:12px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:15px}
+.picked img{width:56px;height:56px;border-radius:12px;object-fit:cover;display:none}
+.picked .pn{font-weight:700;font-size:16px}
+.picked .pp{font-size:12.5px;color:var(--ink2);margin-top:3px}
+.grams{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--ink2);margin:4px 0 2px;font-weight:600}
+.grams input{
+  width:104px;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+  color:var(--ink);font-size:16px;font-family:inherit;text-align:center;font-weight:700
+}
+.kcal-big{text-align:center;font-size:40px;font-weight:800;letter-spacing:-1.5px;margin:12px 0 2px;color:var(--accent-ink)}
+.kcal-big small{font-size:14px;font-weight:600;color:var(--ink2);letter-spacing:0;margin-inline-start:5px}
+.detail-body{padding:0 16px 12px;overflow-y:auto}
+.detail-photo{border-radius:15px;overflow:hidden;margin-bottom:12px;border:1px solid var(--line)}
+.detail-photo img{width:100%;display:block;max-height:44vh;object-fit:cover}
+.hidden-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px}
+.row-btns{display:flex;gap:9px;margin-top:12px}
+.toast{
+  position:fixed;left:50%;bottom:88px;transform:translateX(-50%) translateY(12px);
+  background:#191713;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;font-weight:600;
+  opacity:0;transition:opacity .2s,transform .2s;z-index:40;pointer-events:none;max-width:88vw;text-align:center
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.hidden{display:none !important}
+html{scrollbar-width:none}
+::-webkit-scrollbar{width:0;height:0}
+#step-food{flex:1;min-height:0;display:flex;flex-direction:column}
+#step-portion{flex:1;min-height:0;overflow-y:auto}
+.sheet-panel{max-height:88vh}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><span class="logo">🍽️</span><h1>عداد السعرات</h1></div>
+  </header>
+
+  <main>
+    <section id="view-today" class="view">
+      <div class="hero card">
+        <div class="ring">
+          <svg width="104" height="104" viewBox="0 0 104 104">
+            <circle cx="52" cy="52" r="45" fill="none" stroke="var(--line)" stroke-width="9"/>
+            <circle id="ring-fg" cx="52" cy="52" r="45" fill="none" stroke="var(--accent)" stroke-width="9"
+                    stroke-linecap="round" stroke-dasharray="282.7" stroke-dashoffset="282.7"/>
+          </svg>
+          <div class="val"><span id="ring-pct">0%</span><small>من هدفك</small></div>
+        </div>
+        <div class="hero-text">
+          <div class="big"><span id="today-kcal">0</span><small>سعرة</small></div>
+          <div class="sub">الهدف <b id="goal-kcal">2000</b> · <span id="left-kcal">باقي 2000</span></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="btn-camera" class="btn primary"><span>📷</span> صوّر أكلتك</button>
+        <button id="btn-list" class="btn ghost"><span>🔍</span> اختار من القائمة</button>
+      </div>
+
+      <h2 class="sec-title"><span>أكل النهاردة</span><span class="day" id="today-date"></span></h2>
+      <div id="today-list" class="entries"></div>
+      <div id="today-empty" class="empty">لسه مسجلتش حاجة النهاردة.<br>اضغط "صوّر أكلتك" وصوّر الطبق.</div>
+    </section>
+
+    <section id="view-history" class="view hidden">
+      <h2 class="sec-title"><span>السجل</span><span class="day" id="hist-count"></span></h2>
+      <div id="history-list"></div>
+      <div id="history-empty" class="empty">مفيش أيام متسجلة لسه.</div>
+    </section>
+
+    <section id="view-settings" class="view hidden">
+      <div style="height:6px"></div>
+      <div class="field">
+        <label for="goal-input">الهدف اليومي (سعرة)</label>
+        <input id="goal-input" type="number" inputmode="numeric" min="800" max="6000" step="50" value="2000">
+      </div>
+      <div class="field" style="display:block">
+        <label style="display:block;margin-bottom:8px">نسخة احتياطية</label>
+        <div class="row-btns" style="margin-top:0">
+          <button id="btn-export" class="btn ghost">مشاركة البيانات</button>
+        </div>
+        <p class="note" style="margin:9px 0 0">البيانات محفوظة على تليفونك بس. لو مسحت التطبيق أو مسحت بياناته، بتروح. استخدم "مشاركة البيانات" لو عايز تحتفظ بنسخة.</p>
+      </div>
+      <div class="field" style="display:block">
+        <label style="display:block;margin-bottom:6px">عن التطبيق</label>
+        <p class="note">عداد السعرات v1.0. شغال أوفلاين تمامًا، ومش بيطلب إنترنت ولا أي صلاحية على تليفونك. السعرات أرقام تقريبية متوسطة للأكل المصري والعالمي، مش بديل عن استشارة تغذية.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button data-tab="today" class="active">النهاردة</button>
+    <button data-tab="history">السجل</button>
+    <button data-tab="settings">الإعدادات</button>
+  </nav>
+</div>
+
+<!-- اختيار الأكل -->
+<div id="sheet" class="sheet hidden">
+  <div class="sheet-panel">
+    <div class="sheet-head">
+      <h3 id="sheet-title">اختار الأكل</h3>
+      <button id="sheet-close">✕</button>
+    </div>
+    <div id="step-food">
+      <div id="photo-preview" class="photo-preview hidden">
+        <img id="photo-img" alt="صورة الأكل">
+        <button id="photo-del" title="امسح الصورة">✕</button>
+      </div>
+      <input id="search" type="search" placeholder="ابحث: كشري، فراخ، رز، بيض..." autocomplete="off">
+      <div id="food-list" class="food-list"></div>
+    </div>
+    <div id="step-portion" class="hidden">
+      <div class="picked">
+        <img id="picked-img" alt="">
+        <div style="flex:1;min-width:0">
+          <div class="pn" id="picked-name"></div>
+          <div class="pp" id="picked-per100"></div>
+        </div>
+      </div>
+      <div id="portion-chips" class="chips"></div>
+      <label class="grams">أو بالجرام <input id="grams" type="number" inputmode="numeric" min="1" max="3000" value="100"> جم</label>
+      <div class="kcal-big"><span id="portion-kcal">0</span><small>سعرة</small></div>
+      <button id="btn-save" class="btn primary wide">سجّل الأكلة</button>
+      <button id="btn-back" class="btn ghost wide" style="margin-top:8px">رجوع للقائمة</button>
+    </div>
+  </div>
+</div>
+
+<!-- تفاصيل أكلة مسجلة -->
+<div id="detail" class="sheet hidden">
+  <div class="sheet-panel">
+    <div class="sheet-head">
+      <h3 id="detail-title">الأكلة</h3>
+      <button id="detail-close">✕</button>
+    </div>
+    <div class="detail-body">
+      <div id="detail-photo" class="detail-photo hidden"><img id="detail-img" alt=""></div>
+      <div class="picked">
+        <div style="flex:1;min-width:0">
+          <div class="pn" id="detail-name"></div>
+          <div class="pp" id="detail-meta"></div>
+        </div>
+        <div class="kcal" id="detail-kcal" style="font-size:20px"></div>
+      </div>
+      <div class="row-btns">
+        <button id="btn-del" class="btn danger">امسح الأكلة</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<input type="file" id="cam" accept="image/*" class="hidden-input">
+<script>
+/* ================= قاعدة بيانات الأكل =================
+   [الاسم بالعربي, English, سعرة/100جم, [[اسم الحصة, جرامات], ...]]
+   الأرقام تقريبية متوسطة (مراجع تغذية عامة). */
+var FOODS=[
+["كشري","Koshari",140,[["طبق صغير",250],["طبق وسط",350],["طبق كبير",500]]],
+["رز أبيض مطبوخ","White rice, cooked",130,[["كوب",160],["طبق",250]]],
+["رز بالشعرية","Rice with vermicelli",140,[["كوب",160],["طبق",250]]],
+["رز معمر","Rice baked with milk",200,[["طبق",250]]],
+["صيادية رز","Sayadiya rice",150,[["طبق",300]]],
+["فتة","Fattah",180,[["طبق",300]]],
+["مكرونة مسلوقة","Pasta, plain cooked",158,[["طبق",200]]],
+["مكرونة بالصلصة","Pasta with tomato sauce",130,[["طبق",250]]],
+["مكرونة بالبشاميل","Pasta bechamel",220,[["قطعة",300]]],
+["مكرونة باللحمة المفرومة","Pasta with minced meat",180,[["طبق",300]]],
+["إندومي / نودلز سريع","Instant noodles",450,[["باكيت",75]]],
+["فول مدمس","Fava beans (ful)",130,[["صحن صغير",120],["طبق",200]]],
+["طعمية","Falafel (ta'meya)",330,[["قرص",30],["3 أقراص",90]]],
+["ملوخية","Molokhia",70,[["طبق",200]]],
+["بامية","Okra stew",65,[["طبق",200]]],
+["مسقعة","Moussaka",130,[["طبق",200]]],
+["محشي ورق عنب","Stuffed vine leaves",160,[["6 حبات",150],["طبق",250]]],
+["محشي كرنب","Stuffed cabbage",120,[["طبق",250]]],
+["كوسة محشي","Stuffed zucchini",100,[["3 حبات",250]]],
+["شكشوكة","Shakshuka",100,[["حصة",200]]],
+["بطاطس مقلية","French fries",312,[["حصة",120],["حصة كبيرة",170]]],
+["بطاطس مسلوقة","Boiled potato",87,[["حبة",150]]],
+["بطاطس مشوية","Baked potato",93,[["حبة",150]]],
+["باذنجان مقلي","Fried eggplant",250,[["حصة",100]]],
+["باذنجان مشوي","Grilled eggplant",35,[["حصة",150]]],
+["عيش بلدي","Baladi bread",265,[["رغيف",90]]],
+["عيش فينو","Fino bread",275,[["رغيف",70]]],
+["عيش سن / أسمر","Whole wheat bread",247,[["رغيف",90],["شريحة",30]]],
+["توست أبيض","White toast",265,[["شريحة",25]]],
+["فراخ مشوية (صدور)","Grilled chicken breast",165,[["صدر",150]]],
+["فرخة مشوية بالجلد","Roast chicken, with skin",220,[["ربع فرخة",200]]],
+["شيش طاووق","Shish tawook",180,[["سيخ",120]]],
+["كفتة مشوية","Kofta",250,[["سيخ",100]]],
+["كباب","Kebab",270,[["سيخ",100]]],
+["لحمة بقري مشوية","Grilled beef",250,[["قطعة",150]]],
+["لحمة ضاني","Lamb",290,[["قطعة",150]]],
+["سجق","Sausage",300,[["حبة",60]]],
+["برجر لحم (قطعة)","Beef burger patty",250,[["قطعة",100]]],
+["ناجتس فراخ","Chicken nuggets",296,[["4 قطع",80]]],
+["سمك بلطي مشوي","Grilled tilapia",128,[["سمكة",250]]],
+["سمك مقلي","Fried fish",200,[["قطعة",120]]],
+["جمبري مشوي","Grilled shrimp",99,[["حصة",150]]],
+["تونة معلبة (في الماء)","Canned tuna in water",116,[["علبة مصفاة",100]]],
+["بيض مسلوق","Boiled egg",155,[["بيضة",50]]],
+["بيض مقلي","Fried egg",196,[["بيضة",55]]],
+["أومليت","Omelette",154,[["حصة",120]]],
+["جبنة قريش","Cottage cheese",98,[["حصة",100]]],
+["جبنة بيضاء / فيتا","Feta cheese",264,[["قطعة",30]]],
+["جبنة رومي","Romano cheese",380,[["قطعة",30]]],
+["جبنة شيدر","Cheddar cheese",403,[["شريحة",25]]],
+["موتزاريلا","Mozzarella",280,[["حصة",50]]],
+["لبنة","Labneh",150,[["ملعقة كبيرة",30]]],
+["لبن كامل الدسم","Whole milk",61,[["كوب",240]]],
+["لبن خالي الدسم","Skim milk",34,[["كوب",240]]],
+["زبادي","Yogurt",61,[["علبة",100]]],
+["زبادي يوناني","Greek yogurt",97,[["علبة",150]]],
+["شوربة عدس","Lentil soup",70,[["طبق",250]]],
+["شوربة فراخ","Chicken soup",40,[["طبق",250]]],
+["عدس مطبوخ","Cooked lentils",116,[["طبق",200]]],
+["فاصوليا بيضاء","White beans",127,[["طبق",200]]],
+["حمص بالطحينة","Hummus",166,[["حصة",100]]],
+["بابا غنوج","Baba ghanoush",130,[["حصة",100]]],
+["طحينة","Tahini",595,[["ملعقة كبيرة",15]]],
+["زيت زيتون","Olive oil",884,[["ملعقة كبيرة",14]]],
+["سمنة","Ghee",900,[["ملعقة كبيرة",13]]],
+["زبدة","Butter",717,[["ملعقة كبيرة",14]]],
+["مايونيز","Mayonnaise",680,[["ملعقة كبيرة",14]]],
+["كاتشب","Ketchup",112,[["ملعقة كبيرة",17]]],
+["عسل","Honey",304,[["ملعقة كبيرة",21]]],
+["سكر","Sugar",400,[["ملعقة صغيرة",4]]],
+["زيتون","Olives",115,[["حصة",30]]],
+["مخلل","Pickles",12,[["حصة",50]]]
+];
+
+FOODS=FOODS.concat([
+["شاي سادة","Tea, plain",1,[["كوب",200]]],
+["شاي بلبن","Tea with milk",35,[["كوب",200]]],
+["قهوة سادة","Black coffee",2,[["كوب",200]]],
+["قهوة تركي","Turkish coffee",5,[["فنجان",60]]],
+["نسكافيه باللبن","Nescafe with milk",45,[["كوب",200]]],
+["لاتيه","Latte",55,[["كوب",240]]],
+["مياه","Water",0,[["كوب",240]]],
+["بيبسي / كولا","Cola",42,[["كوباية",330]]],
+["مشروب غازي دايت","Diet soda",0,[["كوباية",330]]],
+["عصير برتقال","Orange juice",45,[["كوب",240]]],
+["عصير مانجا","Mango juice",54,[["كوب",240]]],
+["عصير ليمون","Lemonade",40,[["كوب",240]]],
+["موز","Banana",89,[["حبة",120]]],
+["تفاح","Apple",52,[["حبة",180]]],
+["برتقال","Orange",47,[["حبة",140]]],
+["مانجا","Mango",60,[["حبة",200]]],
+["بطيخ","Watermelon",30,[["شريحة",250]]],
+["عنب","Grapes",69,[["حصة",150]]],
+["فراولة","Strawberry",32,[["حصة",150]]],
+["تمر","Dates",282,[["حبة",8],["3 حبات",24]]],
+["تين","Fig",74,[["حبة",50]]],
+["رمان","Pomegranate",83,[["حبة",200]]],
+["جوافة","Guava",68,[["حبة",100]]],
+["كنتالوب","Cantaloupe",34,[["شريحة",150]]],
+["خيار","Cucumber",15,[["حبة",150]]],
+["طماطم","Tomato",18,[["حبة",120]]],
+["جزر","Carrot",41,[["حبة",60]]],
+["خس","Lettuce",15,[["طبق",80]]],
+["سلطة خضراء","Green salad",25,[["طبق",150]]],
+["تبولة","Tabbouleh",120,[["حصة",150]]],
+["لوز","Almonds",579,[["حصة",30]]],
+["كاجو","Cashew",553,[["حصة",30]]],
+["فول سوداني","Peanuts",567,[["حصة",30]]],
+["بندق","Hazelnut",628,[["حصة",30]]],
+["شوكولاتة","Chocolate",546,[["قطعة",40]]],
+["شيبسي","Chips",536,[["كيس صغير",30]]],
+["بسكويت","Biscuits",480,[["قطعة",12]]],
+["آيس كريم","Ice cream",207,[["كورة",100]]],
+["بسبوسة","Basbousa",400,[["قطعة",60]]],
+["كنافة","Kunafa",380,[["حصة",120]]],
+["أم علي","Om Ali",250,[["طبق",200]]],
+["رز بلبن","Rice pudding",140,[["علبة",150]]],
+["فطير مشلتت","Feteer meshaltet",380,[["قطعة",100]]],
+["لقمة القاضي","Lokma",350,[["قطعة",20]]],
+["حواوشي","Hawawshi",290,[["رغيف",200]]],
+["كبدة إسكندراني","Alexandrian liver",200,[["حصة",150]]],
+["شاورما فراخ","Chicken shawarma",200,[["ساندويتش",250]]],
+["شاورما لحمة","Beef shawarma",230,[["ساندويتش",250]]],
+["بيتزا","Pizza",266,[["شريحة",100],["بيتزا وسط",500]]],
+["سمبوسة مقلية","Fried samosa",300,[["حبة",40]]],
+["ممبار","Mombar",300,[["قطعة",60]]],
+["رقاق باللحمة","Meat rqaq",250,[["قطعة",120]]],
+["شوفان (نيء)","Oats, dry",389,[["حصة",40]]],
+["شوفان مطبوخ","Oatmeal, cooked",71,[["كوب",240]]],
+["كورن فليكس","Corn flakes",357,[["حصة",30]]],
+["فول بالزيت والليمون","Ful with oil",150,[["طبق",200]]]
+]);
+
+/* ================= الحالة والتخزين ================= */
+var LS='cal.v1', LSP='cal.ph.';
+var state={goal:2000, entries:[]};
+function $(id){return document.getElementById(id);}
+function load(){
+  try{ var r=localStorage.getItem(LS);
+    if(r){ var o=JSON.parse(r);
+      if(o && typeof o.goal==='number' && o.goal>0 && Array.isArray(o.entries)) state=o; } }catch(e){}
+}
+function save(){
+  try{ localStorage.setItem(LS, JSON.stringify(state)); }
+  catch(e){
+    prunePhotos();
+    try{ localStorage.setItem(LS, JSON.stringify(state)); }catch(e2){ toast('مساحة التخزين على التليفون مليانة'); }
+  }
+}
+function getPhoto(id){ try{ return localStorage.getItem(LSP+id); }catch(e){ return null; } }
+function setPhoto(id,url){
+  try{ localStorage.setItem(LSP+id,url); return true; }
+  catch(e){ prunePhotos(); try{ localStorage.setItem(LSP+id,url); return true; }catch(e2){ return false; } }
+}
+function delPhoto(id){ try{ localStorage.removeItem(LSP+id); }catch(e){} }
+function prunePhotos(){
+  var withP=state.entries.filter(function(e){ return getPhoto(e.id); });
+  withP.sort(function(a,b){ return a.t-b.t; });
+  var n=Math.max(1, Math.ceil(withP.length*0.3));
+  for(var i=0;i<n && i<withP.length;i++) delPhoto(withP[i].id);
+}
+function uid(){ return 'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function toast(msg){
+  var t=$('toast'); t.textContent=msg; t.classList.add('on');
+  clearTimeout(t._h); t._h=setTimeout(function(){ t.classList.remove('on'); },2200);
+}
+
+/* ================= أدوات ================= */
+function dayKey(ts){
+  var d=new Date(ts);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function fmtDay(ts){
+  try{ return new Date(ts).toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'}); }
+  catch(e){ return dayKey(ts); }
+}
+function fmtTime(ts){
+  try{ return new Date(ts).toLocaleTimeString('ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit'}); }
+  catch(e){ return ''; }
+}
+function norm(s){
+  return (s||'').toLowerCase()
+    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+    .replace(/[\u064B-\u0652\u0640]/g,'')
+    .replace(/[^a-z0-9\u0600-\u06FF ]/g,' ')
+    .replace(/\s+/g,' ').trim();
+}
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function kcalOf(food, grams){ return Math.round(food[2]*grams/100); }
+
+/* ================= عرض ================= */
+var RING=282.74;
+function render(){ renderToday(); renderHistory(); renderGoal(); }
+function renderGoal(){
+  $('goal-kcal').textContent=state.goal;
+  if(document.activeElement!==$('goal-input')) $('goal-input').value=state.goal;
+}
+function renderToday(){
+  var k=dayKey(Date.now());
+  var list=state.entries.filter(function(e){ return dayKey(e.t)===k; })
+                        .sort(function(a,b){ return b.t-a.t; });
+  var total=0; for(var i=0;i<list.length;i++) total+=list[i].k;
+  $('today-kcal').textContent=total;
+  $('today-date').textContent=fmtDay(Date.now());
+  var pct=state.goal>0?Math.min(total/state.goal,1):0;
+  $('ring-fg').setAttribute('stroke-dashoffset', String(RING*(1-pct)));
+  $('ring-fg').setAttribute('stroke', total>state.goal ? 'var(--warn)' : 'var(--accent)');
+  $('ring-pct').textContent=Math.round(total/Math.max(state.goal,1)*100)+'%';
+  var left=state.goal-total;
+  $('left-kcal').textContent = left>=0 ? ('باقي '+left+' سعرة') : ('زيادة '+Math.abs(left)+' سعرة');
+  var box=$('today-list'); box.innerHTML='';
+  for(var j=0;j<list.length;j++) box.appendChild(entryRow(list[j]));
+  $('today-empty').classList.toggle('hidden', list.length>0);
+}
+function entryRow(e){
+  var d=document.createElement('div'); d.className='entry';
+  var ph=getPhoto(e.id);
+  var th='<div class="thumb">'+(ph?'<img src="'+ph+'" alt="">':'🍽️')+'</div>';
+  d.innerHTML=th+'<div class="info"><div class="nm">'+esc(e.n)+'</div>'+
+    '<div class="meta">'+e.g+' جم · '+fmtTime(e.t)+'</div></div>'+
+    '<div class="kcal">'+e.k+'<small>سعرة</small></div>';
+  d.addEventListener('click',function(){ openDetail(e.id); });
+  return d;
+}
+function renderHistory(){
+  var days={};
+  for(var i=0;i<state.entries.length;i++){
+    var e=state.entries[i], k=dayKey(e.t);
+    if(!days[k]) days[k]={k:k,t:e.t,total:0,n:0};
+    days[k].total+=e.k; days[k].n++;
+    if(e.t>days[k].t) days[k].t=e.t;
+  }
+  var keys=Object.keys(days).sort().reverse();
+  var box=$('history-list'); box.innerHTML='';
+  $('hist-count').textContent = keys.length? (keys.length+' يوم') : '';
+  for(var j=0;j<keys.length;j++){
+    var g=days[keys[j]];
+    var row=document.createElement('div'); row.className='day-row';
+    var pct=Math.min(g.total/Math.max(state.goal,1),1)*100;
+    row.innerHTML='<div style="flex:1"><div class="d">'+esc(fmtDay(g.t))+'</div>'+
+      '<div class="n">'+g.n+' أكلة</div>'+
+      '<div class="bar"><i class="'+(g.total>state.goal?'over':'')+'" style="width:'+pct+'%"></i></div></div>'+
+      '<div class="k">'+g.total+'<small>سعرة</small></div>';
+    row.addEventListener('click',function(kk){ return function(){ openDay(kk); }; }(keys[j]));
+    box.appendChild(row);
+  }
+  $('history-empty').classList.toggle('hidden', keys.length>0);
+}
+
+/* ================= شيت اختيار الأكل ================= */
+var pendingPhoto=null, curFood=null, curGrams=100, detailId=null;
+
+function recentFoods(){
+  var seen={}, out=[];
+  var sorted=state.entries.slice().sort(function(a,b){ return b.t-a.t; });
+  for(var i=0;i<sorted.length && out.length<10;i++){
+    var n=sorted[i].n;
+    if(!seen[n]){ seen[n]=1; out.push(n); }
+  }
+  var res=[];
+  for(var j=0;j<out.length;j++){
+    for(var k=0;k<FOODS.length;k++){ if(FOODS[k][0]===out[j]){ res.push(FOODS[k]); break; } }
+  }
+  return res;
+}
+function openSheet(){
+  curFood=null;
+  $('step-food').classList.remove('hidden');
+  $('step-portion').classList.add('hidden');
+  $('sheet-title').textContent = pendingPhoto ? 'إيه اللي في الصورة؟' : 'اختار الأكل';
+  $('search').value='';
+  renderPhotoPreview();
+  renderFoodList('');
+  $('sheet').classList.remove('hidden');
+  setTimeout(function(){ try{ $('search').focus(); }catch(e){} }, 120);
+}
+function closeSheet(){
+  $('sheet').classList.add('hidden');
+  pendingPhoto=null; curFood=null;
+  renderPhotoPreview();
+}
+function renderPhotoPreview(){
+  var wrap=$('photo-preview');
+  if(pendingPhoto){ $('photo-img').src=pendingPhoto; wrap.classList.remove('hidden'); }
+  else { $('photo-img').removeAttribute('src'); wrap.classList.add('hidden'); }
+}
+function renderFoodList(q){
+  var box=$('food-list'); box.innerHTML='';
+  var qq=norm(q), shown=0;
+  if(!qq){
+    var rec=recentFoods();
+    if(rec.length){
+      var lab=document.createElement('div');
+      lab.className='sec-title'; lab.style.margin='10px 2px 2px';
+      lab.innerHTML='<span>اللي بتاكله كتير</span>';
+      box.appendChild(lab);
+      for(var r=0;r<rec.length;r++){ box.appendChild(foodRow(rec[r])); shown++; }
+      var lab2=document.createElement('div');
+      lab2.className='sec-title'; lab2.style.margin='12px 2px 2px';
+      lab2.innerHTML='<span>كل الأكل</span>';
+      box.appendChild(lab2);
+    }
+  }
+  for(var i=0;i<FOODS.length;i++){
+    var f=FOODS[i];
+    if(qq){
+      var hay=norm(f[0])+' '+norm(f[1]);
+      if(hay.indexOf(qq)<0) continue;
+    }
+    box.appendChild(foodRow(f)); shown++;
+    if(shown>200) break;
+  }
+  if(!shown){
+    var e=document.createElement('div');
+    e.className='empty'; e.innerHTML='مفيش نتيجة للبحث ده.<br>جرّب كلمة تانية.';
+    box.appendChild(e);
+  }
+}
+function foodRow(f){
+  var d=document.createElement('div'); d.className='food';
+  var def=f[3]&&f[3][0]?f[3][0][1]:100;
+  d.innerHTML='<div><div class="fn">'+esc(f[0])+'</div><div class="fe">'+esc(f[1])+'</div></div>'+
+    '<div class="fk">'+kcalOf(f,def)+' سعرة</div>';
+  d.addEventListener('click',function(){ pickFood(f); });
+  return d;
+}
+function pickFood(f){
+  curFood=f;
+  $('step-food').classList.add('hidden');
+  $('step-portion').classList.remove('hidden');
+  $('sheet-title').textContent=f[0];
+  $('picked-name').textContent=f[0];
+  $('picked-per100').textContent=f[2]+' سعرة لكل 100 جم';
+  var img=$('picked-img');
+  if(pendingPhoto){ img.src=pendingPhoto; img.style.display='block'; } else { img.removeAttribute('src'); img.style.display='none'; }
+  var chips=$('portion-chips'); chips.innerHTML='';
+  var opts=(f[3]||[]).slice();
+  opts.push(['100 جم',100]);
+  for(var i=0;i<opts.length;i++){
+    (function(o){
+      var b=document.createElement('button');
+      b.className='chip'; b.textContent=o[0];
+      b.addEventListener('click',function(){ setGrams(o[1], b); });
+      chips.appendChild(b);
+    })(opts[i]);
+  }
+  setGrams((f[3]&&f[3][0])?f[3][0][1]:100, chips.firstChild);
+}
+function setGrams(g, chipEl){
+  curGrams=g;
+  $('grams').value=g;
+  var chips=$('portion-chips').children;
+  for(var i=0;i<chips.length;i++) chips[i].classList.remove('on');
+  if(chipEl) chipEl.classList.add('on');
+  updateKcal();
+}
+function updateKcal(){
+  if(!curFood) return;
+  var g=parseInt($('grams').value,10);
+  if(!g||g<1) g=1;
+  if(g>3000) g=3000;
+  curGrams=g;
+  $('portion-kcal').textContent=kcalOf(curFood,g);
+}
+function saveEntry(){
+  if(!curFood) return;
+  var g=parseInt($('grams').value,10)||curGrams;
+  var id=uid();
+  var entry={id:id,t:Date.now(),n:curFood[0],g:g,k:kcalOf(curFood,g)};
+  state.entries.push(entry);
+  var photoSaved=true;
+  if(pendingPhoto){ photoSaved=setPhoto(id,pendingPhoto); }
+  save(); render(); closeSheet();
+  toast(photoSaved?'اتسجلت: '+entry.k+' سعرة':'اتسجلت، بس الصورة مش اتخزنت (المساحة مليانة)');
+  window.scrollTo(0,0);
+}
+
+/* ================= تفاصيل أكلة ================= */
+function openDetail(id){
+  var e=null;
+  for(var i=0;i<state.entries.length;i++) if(state.entries[i].id===id) e=state.entries[i];
+  if(!e) return;
+  detailId=id;
+  $('detail-title').textContent=e.n;
+  $('detail-name').textContent=e.n;
+  $('detail-meta').textContent=e.g+' جم · '+fmtDay(e.t)+' '+fmtTime(e.t);
+  $('detail-kcal').innerHTML=e.k+'<small>سعرة</small>';
+  var ph=getPhoto(id);
+  if(ph){ $('detail-img').src=ph; $('detail-photo').classList.remove('hidden'); }
+  else { $('detail-img').removeAttribute('src'); $('detail-photo').classList.add('hidden'); }
+  var del=$('btn-del'); del.textContent='امسح الأكلة'; del._armed=false;
+  $('detail').classList.remove('hidden');
+}
+function closeDetail(){ $('detail').classList.add('hidden'); detailId=null; }
+function deleteEntry(){
+  if(!detailId) return;
+  var out=[];
+  for(var i=0;i<state.entries.length;i++) if(state.entries[i].id!==detailId) out.push(state.entries[i]);
+  state.entries=out; delPhoto(detailId); save(); render(); closeDetail(); toast('اتمسحت');
+}
+
+/* ================= شيت يوم من السجل ================= */
+function openDay(k){
+  var list=state.entries.filter(function(e){ return dayKey(e.t)===k; }).sort(function(a,b){ return b.t-a.t; });
+  var sh=document.createElement('div');
+  sh.className='sheet';
+  var panel=document.createElement('div'); panel.className='sheet-panel';
+  var total=0; for(var i=0;i<list.length;i++) total+=list[i].k;
+  var head=document.createElement('div'); head.className='sheet-head';
+  head.innerHTML='<h3>'+esc(fmtDay(list[0].t))+' · '+total+' سعرة</h3>';
+  var x=document.createElement('button'); x.textContent='✕';
+  x.addEventListener('click',function(){ sh.remove(); });
+  head.appendChild(x); panel.appendChild(head);
+  var body=document.createElement('div'); body.className='detail-body';
+  for(var j=0;j<list.length;j++){
+    (function(e){
+      var row=entryRow(e);
+      row.addEventListener('click',function(ev){ ev.stopPropagation(); sh.remove(); openDetail(e.id); });
+      body.appendChild(row);
+    })(list[j]);
+  }
+  panel.appendChild(body);
+  sh.appendChild(panel);
+  sh.addEventListener('click',function(ev){ if(ev.target===sh) sh.remove(); });
+  document.body.appendChild(sh);
+}
+
+/* ================= الكاميرا ================= */
+function shrinkImage(dataUrl, cb){
+  var img=new Image();
+  img.onload=function(){
+    var max=420, w=img.width, h=img.height;
+    var sc=Math.min(1, max/Math.max(w,h));
+    var cw=Math.round(w*sc), ch=Math.round(h*sc);
+    var c=document.createElement('canvas'); c.width=cw; c.height=ch;
+    var ctx=c.getContext('2d');
+    ctx.fillStyle='#fff'; ctx.fillRect(0,0,cw,ch);
+    ctx.drawImage(img,0,0,cw,ch);
+    var out;
+    try{ out=c.toDataURL('image/jpeg',0.55); }catch(e){ out=dataUrl; }
+    cb(out);
+  };
+  img.onerror=function(){ cb(null); };
+  img.src=dataUrl;
+}
+function onCameraPick(){
+  var input=$('cam');
+  var f=input.files && input.files[0];
+  if(!f){ return; }
+  var rd=new FileReader();
+  rd.onload=function(){
+    shrinkImage(rd.result, function(url){
+      pendingPhoto=url;
+      openSheet();
+    });
+  };
+  rd.onerror=function(){ toast('مقدرتش أقرا الصورة، جرّب تاني'); };
+  rd.readAsDataURL(f);
+  input.value='';
+}
+
+/* ================= الأحداث ================= */
+function showView(name){
+  var views=['today','history','settings'];
+  for(var i=0;i<views.length;i++){
+    $('view-'+views[i]).classList.toggle('hidden', views[i]!==name);
+  }
+  var btns=document.querySelectorAll('.tabs button');
+  for(var j=0;j<btns.length;j++) btns[j].classList.toggle('active', btns[j].getAttribute('data-tab')===name);
+  window.scrollTo(0,0);
+}
+function wire(){
+  var btns=document.querySelectorAll('.tabs button');
+  for(var i=0;i<btns.length;i++){
+    (function(b){ b.addEventListener('click',function(){ showView(b.getAttribute('data-tab')); }); })(btns[i]);
+  }
+  $('btn-camera').addEventListener('click',function(){ $('cam').click(); });
+  $('btn-list').addEventListener('click',function(){ pendingPhoto=null; openSheet(); });
+  $('cam').addEventListener('change',onCameraPick);
+  $('sheet-close').addEventListener('click',closeSheet);
+  $('sheet').addEventListener('click',function(ev){ if(ev.target===$('sheet')) closeSheet(); });
+  $('photo-del').addEventListener('click',function(){ pendingPhoto=null; renderPhotoPreview(); });
+  $('search').addEventListener('input',function(){ renderFoodList(this.value); });
+  $('search').addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ this.blur(); } });
+  $('btn-save').addEventListener('click',saveEntry);
+  $('btn-back').addEventListener('click',function(){
+    $('step-portion').classList.add('hidden');
+    $('step-food').classList.remove('hidden');
+    $('sheet-title').textContent = pendingPhoto ? 'إيه اللي في الصورة؟' : 'اختار الأكل';
+  });
+  $('grams').addEventListener('input',function(){
+    var chips=$('portion-chips').children;
+    for(var i=0;i<chips.length;i++) chips[i].classList.remove('on');
+    updateKcal();
+  });
+  $('detail-close').addEventListener('click',closeDetail);
+  $('detail').addEventListener('click',function(ev){ if(ev.target===$('detail')) closeDetail(); });
+  $('btn-del').addEventListener('click',function(){
+    if(!this._armed){ this._armed=true; this.textContent='متأكد؟ اضغط تاني للمسح'; return; }
+    deleteEntry();
+  });
+  $('goal-input').addEventListener('change',function(){
+    var v=parseInt(this.value,10);
+    if(!v||v<800) v=800; if(v>6000) v=6000;
+    state.goal=v; save(); render(); toast('الهدف اليومي: '+v+' سعرة');
+  });
+  $('btn-export').addEventListener('click',exportData);
+}
+function exportData(){
+  var payload={app:'calorie-camera',version:1,exported_at:new Date().toISOString(),goal:state.goal,entries:state.entries};
+  var text=JSON.stringify(payload,null,1);
+  var ok=false;
+  try{
+    if(window.AndroidBridge && AndroidBridge.shareText){ AndroidBridge.shareText('نسخة احتياطية - عداد السعرات', text); ok=true; }
+  }catch(e){}
+  if(!ok){
+    try{
+      var ta=document.createElement('textarea');
+      ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      toast('البيانات اتنسخت');
+    }catch(e2){ toast('مقدرتش أعمل النسخة'); }
+  }
+}
+
+/* ================= التشغيل ================= */
+(function init(){
+  var dark=false;
+  try{ if(window.AndroidBridge && AndroidBridge.isDark) dark=AndroidBridge.isDark(); }catch(e){}
+  if(!dark && window.matchMedia){ try{ dark=window.matchMedia('(prefers-color-scheme: dark)').matches; }catch(e){} }
+  if(dark) document.documentElement.classList.add('dark');
+  load(); wire(); render();
+})();
+</script>
+</body>
+</html>
