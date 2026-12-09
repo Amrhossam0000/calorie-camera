@@ -11,11 +11,11 @@
 
 | اليوم | اختيار الأكلة | السجل |
 |---|---|---|
-| ![اليوم](screenshot-today.png) | ![اختيار الأكلة](screenshot-photo.png) | ![السجل](screenshot-history.png) |
+| ![اليوم](https://github.com/Amrhossam0000/calorie-camera/releases/download/v1.0.0/screenshot-today.png) | ![اختيار الأكلة](https://github.com/Amrhossam0000/calorie-camera/releases/download/v1.0.0/screenshot-photo.png) | ![السجل](https://github.com/Amrhossam0000/calorie-camera/releases/download/v1.0.0/screenshot-history.png) |
 
 ## التنزيل
 
-من صفحة [Releases](../../releases) نزّل ملف `calorie-camera.apk` على تليفون أندرويد (6.0 وأحدث).
+نزّل **[calorie-camera.apk](https://github.com/Amrhossam0000/calorie-camera/releases/download/v1.0.0/calorie-camera.apk)** (29 كيلوبايت) على تليفون أندرويد 6.0 أو أحدث. كل الإصدارات على صفحة [Releases](../../releases).
 
 خطوات التثبيت:
 
@@ -53,13 +53,13 @@
 - Android SDK: build-tools (فيه `aapt2`, `d8`, `zipalign`, `apksigner`) و platform 34
 
 ```bash
-ANDROID_HOME=$HOME/Android/Sdk ./build.sh
+ANDROID_HOME=$HOME/Android/Sdk bash build.sh
 ```
 
 لو عندك keystore خاص بيك:
 
 ```bash
-ANDROID_HOME=$HOME/Android/Sdk KEYSTORE=my.keystore KS_ALIAS=mykey KS_PASS=secret ./build.sh
+ANDROID_HOME=$HOME/Android/Sdk KEYSTORE=my.keystore KS_ALIAS=mykey KS_PASS=secret bash build.sh
 ```
 
 من غير keystore السكربت بيطلع APK غير موقّع.
@@ -84,7 +84,7 @@ ANDROID_HOME=$HOME/Android/Sdk KEYSTORE=my.keystore KS_ALIAS=mykey KS_PASS=secre
 
 A tiny offline Android calorie counter: take a photo of your plate, pick the dish from a built-in list of ~130 Egyptian and international foods, choose a portion, and the app logs the calories with the photo and tracks your daily total. No internet permission, no analytics, no accounts — everything stays on the device. It does not identify food automatically (that needs an on-device ML model or a paid vision API); the camera is the photo log and you pick the dish.
 
-Build with `./build.sh` (JDK 17 + Android SDK build-tools + platform 34). The whole app is a single `index.html` inside a WebView.
+Build with `bash build.sh` (JDK 17 + Android SDK build-tools + platform 34). The whole app is a single `index.html` inside a WebView.
 
 ## License
 
